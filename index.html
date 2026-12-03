@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodBridge - Blood Donor Network</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fb;
+            color: #243047;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #a71930;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 0 18px;
+        }
+
+        section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            border: 1px solid #e4e8ef;
+        }
+
+        h2 {
+            color: #a71930;
+        }
+
+        .member {
+            background-color: #fff3f5;
+            padding: 12px;
+            margin: 10px 0;
+            border-left: 4px solid #a71930;
+        }
+
+        #status:empty {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 6 C32 6 12 28 12 40 a20 20 0 0 0 40 0 C52 28 32 6 32 6 Z" fill="#ffffff"/>
+        <path d="M24 40 a8 8 0 0 0 8 8" fill="none" stroke="#a71930" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h1 id="title">BloodBridge - Blood Donor Network</h1>
+    <p>Web Technologies Group Assignment</p>
+</header>
+
+<main>
+    <p id="status"></p>
+
+    <section>
+        <h2>Project Description</h2>
+        <p id="description"></p>
+    </section>
+
+    <section>
+        <h2>Project Features</h2>
+        <ul id="features"></ul>
+    </section>
+
+    <section>
+        <h2>Group Members</h2>
+        <div id="members"></div>
+    </section>
+
+    <section>
+        <h2>Timestamp</h2>
+        <p id="timestamp"></p>
+    </section>
+</main>
+
+<footer>
+    <p>BloodBridge - Web Technologies Project</p>
+</footer>
+
+<script>
+async function readCSV() {
+    try {
+        const response = await fetch("BloodBridge.csv");
+
+        if (!response.ok) {
+            throw new Error("CSV file not found");
+        }
+
+        const text = await response.text();
+        const rows = parseCSV(text);
+
+        const headers = rows[0].map(h => h.trim().toLowerCase());
+        const values = rows[1];
+        const data = {};
+
+        headers.forEach((header, index) => {
+            data[header] = values[index] || "";
+        });
+
+        document.getElementById("title").textContent =
+            data.title;
+
+        document.getElementById("description").textContent =
+            data.description;
+
+        const features = document.getElementById("features");
+
+        data.features.split(";").forEach(feature => {
+            const li = document.createElement("li");
+            li.textContent = feature.trim();
+            features.appendChild(li);
+        });
+
+        const members = document.getElementById("members");
+
+        for (let i = 1; i <= 3; i++) {
+            const card = document.createElement("div");
+            card.className = "member";
+
+            const name = document.createElement("h3");
+            name.textContent =
+                "Member " + i + ": " + data["name" + i];
+
+            const roll = document.createElement("p");
+            roll.textContent =
+                "Roll Number: " + data["rno" + i];
+
+            card.append(name, roll);
+            members.appendChild(card);
+        }
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Unable to read CSV. Run the project using a local server.";
+    }
+}
+
+// Simple CSV parser that handles quoted values and commas.
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let value = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+
+        if (ch === '"') {
+            if (quoted && text[i + 1] === '"') {
+                value += '"';
+                i++;
+            } else {
+                quoted = !quoted;
+            }
+        } else if (ch === "," && !quoted) {
+            row.push(value);
+            value = "";
+        } else if ((ch === "\n" || ch === "\r") && !quoted) {
+            if (ch === "\r" && text[i + 1] === "\n") i++;
+            row.push(value);
+
+            if (row.some(cell => cell.trim() !== "")) {
+                rows.push(row);
+            }
+
+            row = [];
+            value = "";
+        } else {
+            value += ch;
+        }
+    }
+
+    if (value.length || row.length) {
+        row.push(value);
+        if (row.some(cell => cell.trim() !== "")) rows.push(row);
+    }
+
+    return rows;
+}
+
+// Shows the current date and time and updates every second.
+function updateTimestamp() {
+    const now = new Date();
+
+    const date = now.toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    const time = now.toLocaleTimeString("en-US");
+
+    document.getElementById("timestamp").textContent =
+        date + " - " + time;
+}
+
+updateTimestamp();
+setInterval(updateTimestamp, 1000);
+
+readCSV();
+</script>
+
+</body>
+</html>
