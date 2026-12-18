@@ -21,6 +21,7 @@
     </div>
     <div class="footer-bottom">© <?php echo date('Y'); ?> BloodBridge — Donate blood, save lives.</div>
 </footer>
+<script src="js/jquery.min.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

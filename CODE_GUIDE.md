@@ -38,6 +38,7 @@ Har file kia karti hai, simple alfaz me. Sir jo bhi file khulwaye, ye parh ke ba
 ## 8. search.php — Donor search
 - `SELECT ... WHERE blood_group = ? AND city LIKE ?` — sirf matching donors lata hai.
 - Har donor pe "Eligible now" ya "Donated recently" badge lagta hai (90-din wala rule).
+- **AJAX mode:** jab JavaScript `search.php?ajax=1` mangta hai to ye file header/footer ke baghair sirf results wala hissa bhejti hai — isi se live search baghair page reload ke chalti hai.
 
 ## 9. request-blood.php — Blood request
 - Form se request `blood_requests` table me save hoti hai.
@@ -66,6 +67,7 @@ Har file kia karti hai, simple alfaz me. Sir jo bhi file khulwaye, ye parh ke ba
 - Home page ke numbers 0 se gin ke barhte hain (count-up animation).
 - Scroll karne pe cards ahista se zahir hote hain (reveal animation).
 - Search me city likhne pe mashhoor shehron ke naam suggest hote hain.
+- **jQuery AJAX live search:** blood group badalne ya city likhne par jQuery ka `$.ajax()` server se results mangwa ke `$('#searchResults').html(...)` se page ke sirf results wale hisse me daal deta hai (asynchronous communication — page reload nahi hota). jQuery library `js/jquery.min.js` me local rakhi hai, baghair internet ke bhi chalti hai.
 
 ---
 
