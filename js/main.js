@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (cityInput) {
         const cities = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Sargodha', 'Faisalabad', 'Multan', 'Peshawar', 'Quetta', 'Hyderabad'];
         const box = document.createElement('div');
-        box.style.cssText = 'position:absolute;background:#1b1b20;border:1px solid #2e2e36;border-radius:8px;z-index:50;width:100%';
+        box.style.cssText = 'position:absolute;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;z-index:50;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.08)';
         cityInput.parentElement.style.position = 'relative';
         cityInput.parentElement.appendChild(box);
 
@@ -46,14 +46,55 @@ document.addEventListener('DOMContentLoaded', function () {
             cities.filter(c => c.toLowerCase().startsWith(q)).slice(0, 5).forEach(c => {
                 const d = document.createElement('div');
                 d.textContent = c;
-                d.style.cssText = 'padding:8px 12px;cursor:pointer;color:#c9c9d1';
-                d.onmouseover = () => d.style.background = '#2a2a31';
+                d.style.cssText = 'padding:8px 12px;cursor:pointer;color:#1f2937';
+                d.onmouseover = () => d.style.background = '#fef2f2';
                 d.onmouseout = () => d.style.background = 'transparent';
                 d.onclick = () => { cityInput.value = c; box.innerHTML = ''; };
                 box.appendChild(d);
             });
         });
         document.addEventListener('click', e => { if (!box.contains(e.target)) box.innerHTML = ''; });
+    }
+
+    // ---- AJAX live donor search (jQuery) ----
+    // Blood group badalne ya city likhne par jQuery ka $.ajax() server se
+    // background me sirf results mangta hai — poora page reload nahi hota.
+    // Isi ko asynchronous communication kehte hain.
+    const searchForm = document.getElementById('searchForm');
+    const resultsBox = document.getElementById('searchResults');
+    if (searchForm && resultsBox && cityInput) {
+        const groupSelect = document.getElementById('bloodGroupSelect');
+        let timer = null;
+
+        function liveSearch() {
+            $('#searchResults').html('<p class="muted">Searching…</p>');
+            $.ajax({
+                url: 'search.php',
+                type: 'GET',
+                data: {
+                    ajax: 1,
+                    blood_group: groupSelect.value,
+                    city: cityInput.value.trim()
+                },
+                success: function (html) {
+                    // Server se aya hua results wala hissa page me daal do
+                    $('#searchResults').html(html);
+                },
+                error: function () {
+                    $('#searchResults').html('<div class="alert alert-info">Search failed — please try again.</div>');
+                }
+            });
+        }
+
+        groupSelect.addEventListener('change', liveSearch);
+        cityInput.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(liveSearch, 400); // typing rukne par search (debounce)
+        });
+        searchForm.addEventListener('submit', function (e) {
+            e.preventDefault(); // page reload roko — results AJAX se lao
+            liveSearch();
+        });
     }
 
     // ---- Animated stat counters ----
