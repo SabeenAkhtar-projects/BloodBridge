@@ -1,13 +1,22 @@
 <?php
-$page_title = 'Find Donors';
-require_once 'includes/header.php';
+// AJAX mode: JavaScript fetch() se sirf results wala hissa mangta hai,
+// poora page reload nahi hota. Isi ko asynchronous communication kehte hain.
+$ajax = isset($_GET['ajax']);
+
+if ($ajax) {
+    require_once 'includes/config.php'; // sirf database connection — header/footer nahi
+} else {
+    $page_title = 'Find Donors';
+    require_once 'includes/header.php';
+}
 
 $groups = ['A+','A-','B+','B-','O+','O-','AB+','AB-'];
 $results = null;
 $bg = $_GET['blood_group'] ?? '';
 $city = trim($_GET['city'] ?? '');
 
-if ($bg || $city) {
+// AJAX me hamesha search chalti hai (filters khali hon to saare donors)
+if ($ajax || $bg || $city) {
     $sql = "SELECT full_name, phone, blood_group, city, last_donation_date, total_donations FROM donors WHERE is_available = 1";
     $params = []; $types = '';
     if ($bg && in_array($bg, $groups)) { $sql .= " AND blood_group = ?"; $params[] = $bg; $types .= 's'; }
@@ -24,12 +33,13 @@ if ($bg || $city) {
     $results = $stmt->get_result();
 }
 ?>
+<?php if (!$ajax): ?>
 <h2 class="section-title">🔍 Find <span class="accent">Donors</span></h2>
 <div class="card" style="margin-bottom:24px">
-    <form method="GET" class="form-row" style="grid-template-columns:1fr 1fr auto; align-items:end">
+    <form method="GET" id="searchForm" class="form-row" style="grid-template-columns:1fr 1fr auto; align-items:end">
         <div class="form-group" style="margin:0">
             <label>Blood Group</label>
-            <select name="blood_group">
+            <select name="blood_group" id="bloodGroupSelect">
                 <option value="">Any</option>
                 <?php foreach ($groups as $g): ?>
                     <option <?php echo $bg === $g ? 'selected' : ''; ?>><?php echo $g; ?></option>
@@ -42,13 +52,17 @@ if ($bg || $city) {
         </div>
         <button type="submit" class="btn btn-primary">Search</button>
     </form>
+    <p class="muted" style="margin-top:10px">⚡ Live search (jQuery AJAX) — results update instantly without reloading the page.</p>
 </div>
+
+<div id="searchResults">
+<?php endif; ?>
 
 <?php if ($results !== null): ?>
     <?php if ($results->num_rows > 0): ?>
         <p class="muted" style="margin-bottom:14px"><?php echo $results->num_rows; ?> donor(s) found — sorted with longest-waiting donors first.</p>
         <div class="grid">
-            <?php while ($d = $results->fetch_assoc()): 
+            <?php while ($d = $results->fetch_assoc()):
                 $eligible = is_eligible($d['last_donation_date']);
             ?>
             <div class="card">
@@ -70,4 +84,8 @@ if ($bg || $city) {
     <?php endif; ?>
 <?php endif; ?>
 
+<?php if (!$ajax): ?>
+</div>
+
 <?php require_once 'includes/footer.php'; ?>
+<?php endif; ?>
