@@ -78,10 +78,10 @@ body {
     align-items: center;
     justify-content: center;
     width: 38px; height: 38px;
-    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    background: transparent;
     border-radius: 12px;
-    font-size: 1.15rem;
-    box-shadow: var(--shadow-red);
+    font-size: 1.7rem;
+    box-shadow: none;
     animation: drip 3s ease-in-out infinite;
 }
 @keyframes drip { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
@@ -94,6 +94,7 @@ body {
     transition: color 0.2s;
 }
 .navbar nav a:not(.btn):hover { color: var(--red); }
+.navbar nav a.btn-primary { color: #ffffff; }
 
 /* ---------- Layout ---------- */
 .container {
@@ -109,12 +110,15 @@ body {
     grid-template-columns: 1.15fr 0.85fr;
     gap: 40px;
     align-items: center;
-    background: linear-gradient(125deg, #ffffff 55%, var(--red-soft) 130%);
-    border: 1px solid var(--border);
-    border-radius: 28px;
-    padding: 56px 52px;
-    margin-bottom: 48px;
-    box-shadow: var(--shadow-lg);
+    background: var(--red-dark);
+    border: none;
+    border-radius: 0;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-top: -44px;
+    padding: 64px max(3%, calc(50vw - 580px)) 110px;
+    margin-bottom: 0;
+    box-shadow: none;
     position: relative;
     overflow: hidden;
 }
@@ -123,7 +127,7 @@ body {
     position: absolute;
     width: 480px; height: 480px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(220,38,38,.09), transparent 65%);
+    display: none;
     right: -160px; top: -180px;
     pointer-events: none;
 }
@@ -131,9 +135,9 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--red-soft);
+    background: #ffffff;
     color: var(--red-dark);
-    border: 1px solid var(--red-tint);
+    border: none;
     padding: 7px 16px;
     border-radius: 999px;
     font-size: 0.82rem;
@@ -152,18 +156,14 @@ body {
     font-weight: 800;
     letter-spacing: -1.8px;
     line-height: 1.08;
-    color: var(--ink);
+    color: #ffffff;
     margin-bottom: 18px;
 }
 .hero h1 .accent {
-    color: var(--red);
-    background: linear-gradient(120deg, var(--red) 60%, #f87171);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #ffffff;
 }
 .hero p {
-    color: var(--grey);
+    color: rgba(255,255,255,0.92);
     font-size: 1.1rem;
     line-height: 1.7;
     max-width: 520px;
@@ -195,8 +195,8 @@ body {
 .hero-search input { flex: 1; border-left: 1px solid var(--border); }
 .hero-search select:focus, .hero-search input:focus { outline: none; }
 .hero-search .btn { border-radius: 11px; white-space: nowrap; }
-.hero-alt { margin-top: 18px; font-size: 0.92rem; color: var(--grey); position: relative; z-index: 2; }
-.hero-alt a { color: var(--red); font-weight: 700; text-decoration: none; }
+.hero-alt { margin-top: 18px; font-size: 0.92rem; color: rgba(255,255,255,0.92); position: relative; z-index: 2; }
+.hero-alt a { color: #ffffff; font-weight: 700; text-decoration: underline; }
 .hero-alt a:hover { text-decoration: underline; }
 
 /* Hero visual */
@@ -210,7 +210,7 @@ body {
 .hero-drop {
     font-size: 11rem;
     line-height: 1;
-    filter: drop-shadow(0 24px 40px rgba(220, 38, 38, 0.35));
+    filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.30));
     animation: floaty 6s ease-in-out infinite;
 }
 @keyframes floaty {
@@ -271,7 +271,10 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 18px;
+    margin-top: -64px;
     margin-bottom: 52px;
+    position: relative;
+    z-index: 3;
 }
 .stat-card {
     background: var(--white);
@@ -313,7 +316,7 @@ body {
 .step-num {
     width: 46px; height: 46px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    background: var(--red);
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-weight: 800; font-size: 1.1rem;
@@ -361,7 +364,7 @@ body {
 
 /* CTA band */
 .cta-band {
-    background: linear-gradient(120deg, var(--red-dark), var(--red) 55%, #ef4444);
+    background: var(--red-dark);
     border-radius: 28px;
     padding: 52px 44px;
     text-align: center;
@@ -508,7 +511,7 @@ footer .flinks a:hover { color: #f87171; }
 .donor-name { color: var(--ink); font-weight: 700; font-size: 1.05rem; }
 
 @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding: 40px 28px; text-align: center; }
+    .hero { grid-template-columns: 1fr; padding: 44px 24px 100px; text-align: center; }
     .hero p { margin-left: auto; margin-right: auto; }
     .hero-search { margin: 0 auto; }
     .hero-visual { min-height: 240px; }
