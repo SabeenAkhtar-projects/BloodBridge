@@ -52,7 +52,6 @@ if ($ajax || $bg || $city) {
         </div>
         <button type="submit" class="btn btn-primary">Search</button>
     </form>
-    <p class="muted" style="margin-top:10px">⚡ Live search (jQuery AJAX) — results update instantly without reloading the page.</p>
 </div>
 
 <div id="searchResults">
